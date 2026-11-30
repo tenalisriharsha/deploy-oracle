@@ -22,7 +22,7 @@ async function runGitDiff(range: string, extraArgs: string[], cwd: string): Prom
   try {
     const { stdout } = await execFileAsync(
       'git',
-      ['diff', '--no-renames', range, ...extraArgs],
+      ['-c', 'core.quotePath=false', 'diff', '--no-renames', ...extraArgs, '--end-of-options', range],
       { cwd, maxBuffer: MAX_BUFFER },
     );
     return stdout;
@@ -96,7 +96,7 @@ async function getUntrackedFiles(repoRoot: string): Promise<string[]> {
   try {
     const { stdout } = await execFileAsync(
       'git',
-      ['ls-files', '--others', '--exclude-standard'],
+      ['-c', 'core.quotePath=false', 'ls-files', '--others', '--exclude-standard'],
       { cwd: repoRoot, maxBuffer: MAX_BUFFER },
     );
     return stdout.split('\n').filter((line) => line.length > 0);
