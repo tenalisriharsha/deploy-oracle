@@ -88,4 +88,32 @@ describe('getPullRequestDiff', () => {
       /git diff failed/,
     );
   });
+
+  it('treats a ref beginning with "-" as a ref rather than a git option', async () => {
+    const { stdout: headSha } = await execFileAsync('git', ['rev-parse', 'HEAD'], { cwd: repoDir });
+    // Branch-creation subcommands reject a leading "-" as an option, but
+    // update-ref can still create the ref directly, and it's a valid refname.
+    await git(repoDir, ['update-ref', 'refs/heads/-oldbase', headSha.trim()]);
+
+    await writeFile(join(repoDir, 'to-modify.txt'), 'line1\nline2\nline3\nline4\n');
+    await git(repoDir, ['add', '-A']);
+    await git(repoDir, ['commit', '-q', '-m', 'second commit']);
+
+    const diff = await getPullRequestDiff({ base: '-oldbase', head: defaultBranch, cwd: repoDir });
+
+    expect(diff.files).toEqual([
+      { path: 'to-modify.txt', status: 'modified', additions: 1, deletions: 0, binary: false },
+    ]);
+  });
+
+  it('matches a non-ASCII file path reported by git', async () => {
+    const fileName = 'café-éè.txt';
+    await writeFile(join(repoDir, fileName), 'bonjour\n');
+    await git(repoDir, ['add', '-A']);
+
+    const diff = await getPullRequestDiff({ base: 'HEAD', cwd: repoDir });
+
+    const byPath = Object.fromEntries(diff.files.map((f) => [f.path, f]));
+    expect(byPath[fileName]).toMatchObject({ status: 'added', additions: 1 });
+  });
 });
