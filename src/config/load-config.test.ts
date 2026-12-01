@@ -44,23 +44,15 @@ describe('loadConfig', () => {
 
     const config = await loadConfig(rootDir);
 
-    expect(config.changeSize).toEqual({
-      maxFiles: 10,
-      maxLines: DEFAULT_CONFIG.changeSize.maxLines,
-    });
+    expect(config.changeSize).toEqual({ maxFiles: 10, maxLines: DEFAULT_CONFIG.changeSize.maxLines });
     expect(config.blastRadius.maxDependents).toBe(5);
-    expect(config.blastRadius.criticalPathGlobs).toEqual(
-      DEFAULT_CONFIG.blastRadius.criticalPathGlobs,
-    );
+    expect(config.blastRadius.criticalPathGlobs).toEqual(DEFAULT_CONFIG.blastRadius.criticalPathGlobs);
     expect(config.testCoverage).toEqual({ lowCoverageThreshold: 80 });
     expect(config.weights).toEqual({ 'blast-radius': 2 });
   });
 
   it('reads from a custom config path', async () => {
-    await writeFile(
-      join(rootDir, 'custom.json'),
-      JSON.stringify({ weights: { 'change-size': 3 } }),
-    );
+    await writeFile(join(rootDir, 'custom.json'), JSON.stringify({ weights: { 'change-size': 3 } }));
 
     const config = await loadConfig(rootDir, 'custom.json');
 
@@ -118,10 +110,7 @@ describe('loadConfig', () => {
 
     const config = await loadConfig(rootDir);
 
-    expect(config.changeSize).toEqual({
-      maxFiles: 10,
-      maxLines: DEFAULT_CONFIG.changeSize.maxLines,
-    });
+    expect(config.changeSize).toEqual({ maxFiles: 10, maxLines: DEFAULT_CONFIG.changeSize.maxLines });
     expect(config.blastRadius.maxDependents).toBe(5);
     expect(config.testCoverage).toEqual({ lowCoverageThreshold: 80 });
     expect(config.weights).toEqual({ 'blast-radius': 2 });

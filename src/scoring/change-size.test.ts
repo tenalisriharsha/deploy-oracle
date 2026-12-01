@@ -41,7 +41,9 @@ describe('scoreChangeSize', () => {
 
   it('uses whichever dimension (files or lines) is proportionally larger', () => {
     // 5 files out of 10 max (50%) vs 10 lines out of 1000 max (1%) -> file score wins.
-    const files = Array.from({ length: 5 }, (_, i) => file({ path: `src/f${i}.ts`, additions: 2 }));
+    const files = Array.from({ length: 5 }, (_, i) =>
+      file({ path: `src/f${i}.ts`, additions: 2 }),
+    );
     const factor = scoreChangeSize(files, { maxFiles: 10, maxLines: 1000 });
     expect(factor.score).toBe(50);
   });

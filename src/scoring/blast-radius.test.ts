@@ -116,3 +116,4 @@ describe('scoreBlastRadius critical path floor', () => {
     expect(factor.floor).toBeUndefined();
   });
 });
+
