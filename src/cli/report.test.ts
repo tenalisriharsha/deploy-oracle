@@ -189,4 +189,3 @@ describe('floor note', () => {
     expect(formatMarkdownReport(result())).not.toContain('Floor:');
   });
 });
-

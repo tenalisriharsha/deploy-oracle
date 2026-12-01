@@ -5,8 +5,14 @@ import {
   DEFAULT_BLAST_RADIUS_OPTIONS,
   type BlastRadiusOptions,
 } from '../scoring/blast-radius.js';
-import { DEFAULT_CHANGE_SIZE_THRESHOLDS, type ChangeSizeThresholds } from '../scoring/change-size.js';
-import { DEFAULT_TEST_COVERAGE_OPTIONS, type TestCoverageOptions } from '../scoring/test-coverage.js';
+import {
+  DEFAULT_CHANGE_SIZE_THRESHOLDS,
+  type ChangeSizeThresholds,
+} from '../scoring/change-size.js';
+import {
+  DEFAULT_TEST_COVERAGE_OPTIONS,
+  type TestCoverageOptions,
+} from '../scoring/test-coverage.js';
 
 const DEFAULT_CONFIG_PATH = '.deployoraclerc.json';
 

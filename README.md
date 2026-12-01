@@ -131,18 +131,19 @@ Example PR comment body for the same diff (output of
 `node scripts/screenshots/print-pr-comment.mjs 972b3a1 03813fb`):
 
 > ### Deploy Oracle risk report
-> **Risk score:** 59/100 (HIGH)
 >
+> **Risk score:** 59/100 (HIGH)
 >
 > _Diffing `972b3a1` → `03813fb`_
 >
-> | Factor | Score | Detail |
-> | --- | --- | --- |
-> | Change size | 26/100 | 7 files changed, 257 lines touched |
-> | Blast radius | 100/100 | src/analyze.ts has 6 known dependents; touches critical paths: src/config/load-config.test.ts, src/config/load-config.ts |
-> | Test coverage delta | 50/100 | 2/4 changed files with no test coverage (src/cli/index.ts, src/index.ts) |
+> | Factor              | Score   | Detail                                                                                                                   |
+> | ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+> | Change size         | 26/100  | 7 files changed, 257 lines touched                                                                                       |
+> | Blast radius        | 100/100 | src/analyze.ts has 6 known dependents; touches critical paths: src/config/load-config.test.ts, src/config/load-config.ts |
+> | Test coverage delta | 50/100  | 2/4 changed files with no test coverage (src/cli/index.ts, src/index.ts)                                                 |
 >
 > **Rollout strategy**
+>
 > - Canary: 25% first
 > - Monitor:
 >   - Blast radius is elevated (100/100) — src/analyze.ts has 6 known dependents; touches critical paths: src/config/load-config.test.ts, src/config/load-config.ts. Monitor the downstream consumers of the changed files closely.
