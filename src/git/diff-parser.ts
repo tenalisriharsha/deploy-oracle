@@ -60,7 +60,7 @@ export function mergeFileChanges(
   const paths = new Set([...numstat.keys(), ...nameStatus.keys()]);
 
   return [...paths]
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .map((path) => {
       const stat = numstat.get(path);
       return {
