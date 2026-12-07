@@ -118,6 +118,36 @@ describe('recommendRollout', () => {
     expect(strategy.monitoringFocusAreas).toHaveLength(3);
   });
 
+  it('excludes a weight-0 factor from monitoring even when its score crosses the threshold', () => {
+    const strategy = recommendRollout(
+      assessment({
+        level: 'low',
+        factors: [
+          factor({ id: 'blast-radius', score: 100, weight: 0, detail: 'touches critical path: src/config/foo.ts' }),
+          factor({ id: 'test-coverage', score: 100, weight: 0, detail: '1/1 changed files with no test coverage' }),
+        ],
+      }),
+    );
+
+    expect(strategy.monitoringFocusAreas).toHaveLength(1);
+    expect(strategy.monitoringFocusAreas[0]).toMatch(/standard health metrics/i);
+  });
+
+  it('still calls out a factor above the threshold when another weight-0 factor is also above it', () => {
+    const strategy = recommendRollout(
+      assessment({
+        level: 'medium',
+        factors: [
+          factor({ id: 'change-size', score: 80, weight: 1, detail: '40 files changed' }),
+          factor({ id: 'blast-radius', score: 100, weight: 0, detail: 'touches critical path: src/config/foo.ts' }),
+        ],
+      }),
+    );
+
+    expect(strategy.monitoringFocusAreas).toHaveLength(1);
+    expect(strategy.monitoringFocusAreas[0]).toContain('40 files changed');
+  });
+
   it('uses a generic callout for an unrecognized factor id above the threshold', () => {
     const strategy = recommendRollout(
       assessment({

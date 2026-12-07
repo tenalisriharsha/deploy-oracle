@@ -263,7 +263,10 @@ rollback plan follow the overall risk level:
 Monitoring focus areas are pulled from whichever individual risk factors
 crossed an attention threshold (score ≥ 50), so the plan calls out _what_ to
 watch — e.g. "blast radius is elevated, monitor the downstream consumers of
-`src/auth/login.ts` closely" — rather than just how carefully to watch it.
+`src/auth/login.ts` closely" — rather than just how carefully to watch it. A
+factor with its weight set to `0` is excluded here too, consistent with it
+being excluded from the score: it still appears in the Factors table, but
+never earns a monitoring callout.
 
 ## Development
 
