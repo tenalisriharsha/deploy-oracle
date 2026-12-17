@@ -78,6 +78,34 @@ describe('getPullRequestDiff', () => {
     expect(byPath['untracked-file.txt']).toMatchObject({ status: 'added', additions: 1 });
   });
 
+  it('orders changed files identically whether or not an unrelated untracked file is present', async () => {
+    // Two tracked, modified files whose names sort oppositely under ordinal
+    // vs. locale comparison: 'Zebra.ts' < 'apple.ts' ordinally (Z=0x5A <
+    // a=0x61), but 'apple.ts' < 'Zebra.ts' under localeCompare.
+    await writeFile(join(repoDir, 'Zebra.ts'), 'zebra\n');
+    await writeFile(join(repoDir, 'apple.ts'), 'apple\n');
+    await git(repoDir, ['add', '.']);
+    await git(repoDir, ['commit', '-q', '-m', 'add Zebra.ts and apple.ts']);
+
+    await writeFile(join(repoDir, 'Zebra.ts'), 'zebra changed\n');
+    await writeFile(join(repoDir, 'apple.ts'), 'apple changed\n');
+
+    const withoutUntracked = await getPullRequestDiff({ base: 'HEAD', cwd: repoDir });
+    const orderWithoutUntracked = withoutUntracked.files
+      .map((f) => f.path)
+      .filter((p) => p === 'Zebra.ts' || p === 'apple.ts');
+
+    await writeFile(join(repoDir, 'newfile.ts'), 'unrelated untracked file\n');
+
+    const withUntracked = await getPullRequestDiff({ base: 'HEAD', cwd: repoDir });
+    const orderWithUntracked = withUntracked.files
+      .map((f) => f.path)
+      .filter((p) => p === 'Zebra.ts' || p === 'apple.ts');
+
+    expect(orderWithoutUntracked).toEqual(['apple.ts', 'Zebra.ts']);
+    expect(orderWithUntracked).toEqual(['apple.ts', 'Zebra.ts']);
+  });
+
   it('returns no files when there are no changes', async () => {
     const diff = await getPullRequestDiff({ base: 'HEAD', cwd: repoDir });
     expect(diff.files).toEqual([]);

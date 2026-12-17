@@ -72,6 +72,20 @@ describe('mergeFileChanges', () => {
     expect(result.map((f) => f.path)).toEqual(['a.ts', 'z.ts']);
   });
 
+  it('sorts mixed-case paths in locale order, not UTF-16 code-unit order', () => {
+    // Default Array#sort() is ordinal, so 'Zebra.ts' (Z=0x5A) sorts before
+    // 'apple.ts' (a=0x61). getPullRequestDiff's own post-sort (git-diff.ts)
+    // uses localeCompare, which orders 'apple.ts' before 'Zebra.ts'. Both
+    // sorts must agree so the final file order doesn't depend on whether
+    // an unrelated untracked file triggers the other sort to run.
+    const numstat = parseNumstat('1\t0\tZebra.ts\n1\t0\tapple.ts\n');
+    const nameStatus = parseNameStatus('M\tZebra.ts\nM\tapple.ts\n');
+
+    const result = mergeFileChanges(numstat, nameStatus);
+
+    expect(result.map((f) => f.path)).toEqual(['apple.ts', 'Zebra.ts']);
+  });
+
   it('defaults missing fields when a path appears in only one source', () => {
     const numstat = parseNumstat('5\t0\tsrc/only-numstat.ts\n');
     const nameStatus = new Map<string, 'added'>();

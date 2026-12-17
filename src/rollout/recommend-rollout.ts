@@ -36,6 +36,7 @@ const LEVEL_DEFAULTS: Record<RiskLevel, LevelDefaults> = {
 const FACTOR_ATTENTION_THRESHOLD = 50;
 
 function monitoringAreaFor(factor: RiskFactor): string | undefined {
+  if (factor.weight <= 0) return undefined;
   if (factor.score < FACTOR_ATTENTION_THRESHOLD) return undefined;
 
   switch (factor.id) {
@@ -55,7 +56,9 @@ function monitoringAreaFor(factor: RiskFactor): string | undefined {
  * rollback plan) from a composite risk assessment. Canary sizing and the
  * rollback plan come from the overall level; monitoring focus areas are
  * pulled from whichever individual factors crossed the attention threshold,
- * so the plan calls out *what* to watch, not just *how carefully*.
+ * so the plan calls out *what* to watch, not just *how carefully*. Factors
+ * with weight 0 are excluded entirely (per the config docs), even if their
+ * score crosses the threshold.
  */
 export function recommendRollout(assessment: RiskAssessment): RolloutStrategy {
   const defaults = LEVEL_DEFAULTS[assessment.level];

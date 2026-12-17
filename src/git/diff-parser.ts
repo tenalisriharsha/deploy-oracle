@@ -59,16 +59,18 @@ export function mergeFileChanges(
 ): FileChange[] {
   const paths = new Set([...numstat.keys(), ...nameStatus.keys()]);
 
-  return [...paths].sort().map((path) => {
-    const stat = numstat.get(path);
-    return {
-      path,
-      status: nameStatus.get(path) ?? 'unknown',
-      additions: stat?.additions ?? 0,
-      deletions: stat?.deletions ?? 0,
-      binary: stat?.binary ?? false,
-    };
-  });
+  return [...paths]
+    .sort((a, b) => a.localeCompare(b))
+    .map((path) => {
+      const stat = numstat.get(path);
+      return {
+        path,
+        status: nameStatus.get(path) ?? 'unknown',
+        additions: stat?.additions ?? 0,
+        deletions: stat?.deletions ?? 0,
+        binary: stat?.binary ?? false,
+      };
+    });
 }
 
 function splitLines(output: string): string[] {
