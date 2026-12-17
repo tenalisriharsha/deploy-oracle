@@ -113,7 +113,10 @@ async function screenshot(page, html, file) {
 
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1040, height: 800 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({
+  viewport: { width: 1040, height: 800 },
+  deviceScaleFactor: 2,
+});
 
 for (const shot of TERMINAL_SHOTS) {
   const { output, code } = await run(shot.command);

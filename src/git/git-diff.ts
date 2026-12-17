@@ -22,7 +22,15 @@ async function runGitDiff(range: string, extraArgs: string[], cwd: string): Prom
   try {
     const { stdout } = await execFileAsync(
       'git',
-      ['-c', 'core.quotePath=false', 'diff', '--no-renames', ...extraArgs, '--end-of-options', range],
+      [
+        '-c',
+        'core.quotePath=false',
+        'diff',
+        '--no-renames',
+        ...extraArgs,
+        '--end-of-options',
+        range,
+      ],
       { cwd, maxBuffer: MAX_BUFFER },
     );
     return stdout;
@@ -33,7 +41,11 @@ async function runGitDiff(range: string, extraArgs: string[], cwd: string): Prom
 }
 
 function isExecFileError(error: unknown): error is { stderr: string } {
-  return typeof error === 'object' && error !== null && typeof (error as { stderr?: unknown }).stderr === 'string';
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    typeof (error as { stderr?: unknown }).stderr === 'string'
+  );
 }
 
 /**
@@ -48,7 +60,11 @@ export async function getRepoRoot(cwd: string): Promise<string> {
     return stdout.trim();
   } catch (error) {
     const stderr = isExecFileError(error) ? error.stderr.trim().split('\n')[0] : undefined;
-    throw new Error(stderr ? `git rev-parse failed: ${stderr}` : 'git rev-parse failed to resolve repository root');
+    throw new Error(
+      stderr
+        ? `git rev-parse failed: ${stderr}`
+        : 'git rev-parse failed to resolve repository root',
+    );
   }
 }
 
@@ -76,7 +92,9 @@ export async function getPullRequestDiff(
     const repoRoot = await getRepoRoot(cwd);
     const untrackedPaths = await getUntrackedFiles(repoRoot);
     if (untrackedPaths.length > 0) {
-      files.push(...(await Promise.all(untrackedPaths.map((path) => untrackedFileChange(repoRoot, path)))));
+      files.push(
+        ...(await Promise.all(untrackedPaths.map((path) => untrackedFileChange(repoRoot, path)))),
+      );
       files.sort((a, b) => a.path.localeCompare(b.path));
     }
   }
@@ -102,7 +120,9 @@ async function getUntrackedFiles(repoRoot: string): Promise<string[]> {
     return stdout.split('\n').filter((line) => line.length > 0);
   } catch (error) {
     const stderr = isExecFileError(error) ? error.stderr.trim().split('\n')[0] : undefined;
-    throw new Error(stderr ? `git ls-files failed: ${stderr}` : 'git ls-files failed to list untracked files');
+    throw new Error(
+      stderr ? `git ls-files failed: ${stderr}` : 'git ls-files failed to list untracked files',
+    );
   }
 }
 

@@ -81,7 +81,11 @@ describe('recommendRollout', () => {
       assessment({
         level: 'critical',
         factors: [
-          factor({ id: 'blast-radius', score: 100, detail: 'touches critical path: src/auth/login.ts' }),
+          factor({
+            id: 'blast-radius',
+            score: 100,
+            detail: 'touches critical path: src/auth/login.ts',
+          }),
         ],
       }),
     );
@@ -95,7 +99,11 @@ describe('recommendRollout', () => {
       assessment({
         level: 'medium',
         factors: [
-          factor({ id: 'test-coverage', score: 100, detail: '1/1 changed files with no test coverage' }),
+          factor({
+            id: 'test-coverage',
+            score: 100,
+            detail: '1/1 changed files with no test coverage',
+          }),
         ],
       }),
     );
@@ -123,8 +131,18 @@ describe('recommendRollout', () => {
       assessment({
         level: 'low',
         factors: [
-          factor({ id: 'blast-radius', score: 100, weight: 0, detail: 'touches critical path: src/config/foo.ts' }),
-          factor({ id: 'test-coverage', score: 100, weight: 0, detail: '1/1 changed files with no test coverage' }),
+          factor({
+            id: 'blast-radius',
+            score: 100,
+            weight: 0,
+            detail: 'touches critical path: src/config/foo.ts',
+          }),
+          factor({
+            id: 'test-coverage',
+            score: 100,
+            weight: 0,
+            detail: '1/1 changed files with no test coverage',
+          }),
         ],
       }),
     );
@@ -139,7 +157,12 @@ describe('recommendRollout', () => {
         level: 'medium',
         factors: [
           factor({ id: 'change-size', score: 80, weight: 1, detail: '40 files changed' }),
-          factor({ id: 'blast-radius', score: 100, weight: 0, detail: 'touches critical path: src/config/foo.ts' }),
+          factor({
+            id: 'blast-radius',
+            score: 100,
+            weight: 0,
+            detail: 'touches critical path: src/config/foo.ts',
+          }),
         ],
       }),
     );
@@ -152,7 +175,14 @@ describe('recommendRollout', () => {
     const strategy = recommendRollout(
       assessment({
         level: 'medium',
-        factors: [factor({ id: 'custom-factor', label: 'Custom factor', score: 60, detail: 'something odd' })],
+        factors: [
+          factor({
+            id: 'custom-factor',
+            label: 'Custom factor',
+            score: 60,
+            detail: 'something odd',
+          }),
+        ],
       }),
     );
 

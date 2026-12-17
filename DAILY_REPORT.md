@@ -29,7 +29,7 @@ recommended rollout strategy, as both a CLI and a GitHub Action.
   for a configurable "critical path" list (auth, payments, billing,
   migrations, security, config).
 - Blast-radius risk factor: high score for files with many known dependents
-  *or* any file on the critical-path list.
+  _or_ any file on the critical-path list.
 - Test-coverage-delta risk factor: correlates changed source files against
   test files changed in the same diff and existing test files in the repo,
   with optional Istanbul `coverage-summary.json` support to catch
