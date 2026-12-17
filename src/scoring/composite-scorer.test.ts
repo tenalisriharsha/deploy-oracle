@@ -113,4 +113,3 @@ describe('computeRiskAssessment factor floors', () => {
     expect(assessment.floorApplied).toBeUndefined();
   });
 });
-
