@@ -155,6 +155,70 @@ describe('formatMarkdownReport', () => {
   });
 });
 
+describe('formatMarkdownReport blank-line spacing', () => {
+  it('matches the README-documented layout when no floor is applied', () => {
+    const report = formatMarkdownReport(
+      result({
+        diff: { base: '972b3a1', head: '03813fb', files: [] },
+        assessment: {
+          score: 59,
+          level: 'high',
+          factors: [
+            { id: 'change-size', label: 'Change size', score: 26, weight: 1, detail: '7 files' },
+          ],
+        },
+      }),
+    );
+    const lines = report.split('\n');
+
+    expect(lines[0]).toBe('### Deploy Oracle risk report');
+    expect(lines[1]).toBe('');
+    expect(lines[2]).toBe('**Risk score:** 59/100 (HIGH)');
+    expect(lines[3]).toBe('');
+    expect(lines[4]).toBe('_Diffing `972b3a1` → `03813fb`_');
+
+    const rolloutIndex = lines.indexOf('**Rollout strategy**');
+    expect(lines[rolloutIndex + 1]).toBe('');
+    expect(lines[rolloutIndex + 2]).toBe('- Canary: skip canary, full rollout');
+  });
+
+  it('still separates sections with exactly one blank line when a floor is applied', () => {
+    const floored = result({
+      diff: { base: '972b3a1', head: '03813fb', files: [] },
+      assessment: {
+        score: 50,
+        level: 'high',
+        factors: [
+          {
+            id: 'blast-radius',
+            label: 'Blast radius',
+            score: 100,
+            weight: 1,
+            detail: 'touches critical path: db/migrations/001.sql',
+            floor: 'high',
+          },
+        ],
+        floorApplied: { level: 'high', factorId: 'blast-radius', rawScore: 34, rawLevel: 'medium' },
+      },
+    });
+
+    const lines = formatMarkdownReport(floored).split('\n');
+
+    expect(lines[0]).toBe('### Deploy Oracle risk report');
+    expect(lines[1]).toBe('');
+    expect(lines[2]).toBe('**Risk score:** 50/100 (HIGH)');
+    expect(lines[3]).toBe(
+      '**Floor:** raised from MEDIUM (weighted score 34) to HIGH because blast radius is on a critical path',
+    );
+    expect(lines[4]).toBe('');
+    expect(lines[5]).toBe('_Diffing `972b3a1` → `03813fb`_');
+
+    const rolloutIndex = lines.indexOf('**Rollout strategy**');
+    expect(lines[rolloutIndex + 1]).toBe('');
+    expect(lines[rolloutIndex + 2]).toBe('- Canary: skip canary, full rollout');
+  });
+});
+
 describe('floor note', () => {
   const floored = result({
     assessment: {
