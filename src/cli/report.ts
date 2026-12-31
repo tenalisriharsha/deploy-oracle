@@ -56,8 +56,8 @@ export function formatMarkdownReport(result: AnalysisResult): string {
   const lines: string[] = [];
 
   lines.push('### Deploy Oracle risk report');
-  lines.push(`**Risk score:** ${assessment.score}/100 (${LEVEL_LABEL[assessment.level]})`);
   lines.push('');
+  lines.push(`**Risk score:** ${assessment.score}/100 (${LEVEL_LABEL[assessment.level]})`);
   const floorNote = describeFloor(assessment);
   if (floorNote) {
     lines.push(`**Floor:** ${floorNote}`);
@@ -78,6 +78,7 @@ export function formatMarkdownReport(result: AnalysisResult): string {
 
   lines.push('');
   lines.push('**Rollout strategy**');
+  lines.push('');
   lines.push(
     `- Canary: ${rollout.skipCanary ? 'skip canary, full rollout' : `${rollout.canaryPercentage}% first`}`,
   );
